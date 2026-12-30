@@ -1,0 +1,227 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+enum ProductStatus {
+  @@type("pg/text@1")
+  Draft    = "DRAFT"
+  Active   = "ACTIVE"
+  Archived = "ARCHIVED"
+}
+
+enum ImageKind {
+  @@type("pg/text@1")
+  Gallery = "GALLERY"
+  Cutout  = "CUTOUT"
+}
+
+enum ClickSource {
+  @@type("pg/text@1")
+  Product  = "PRODUCT"
+  Bag      = "BAG"
+  Floating = "FLOATING"
+}
+
+model SizeGuide {
+  id         String     @id @onCreate(uuid())
+  name       String     @unique
+  content    Json       @default(sql`'{}'::json`)
+  categories Category[]
+  @@rls
+}
+
+model Category {
+  id          String     @id @onCreate(uuid())
+  name        String
+  slug        String     @unique
+  sortOrder   Int        @default(0)
+  isActive    Boolean    @default(true)
+  sizeGuideId String?
+  sizeGuide   SizeGuide? @relation(fields: [sizeGuideId], references: [id], onDelete: SetNull)
+  products    Product[]
+
+  @@check(expression: sql`slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`, name: "category_slug_format")
+  @@rls
+}
+
+model Collection {
+  id            String              @id @onCreate(uuid())
+  name          String
+  slug          String              @unique
+  description   String?
+  sortOrder     Int                 @default(0)
+  isActive      Boolean             @default(true)
+  products      ProductCollection[]
+
+  @@check(expression: sql`slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`, name: "collection_slug_format")
+  @@rls
+}
+
+model Product {
+  id              String              @id @onCreate(uuid(7))
+  name            String
+  slug            String              @unique
+  description     String
+  status          ProductStatus       @default(Draft)
+  priceCents      Int
+  promoPriceCents Int?
+  promoStartsAt   DateTime?
+  promoEndsAt     DateTime?
+  isFeatured      Boolean             @default(false)
+  isNew           Boolean             @default(false)
+  categoryId      String
+  category        Category            @relation(fields: [categoryId], references: [id])
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @onCreate(now()) @onUpdate(now())
+  variants        ProductVariant[]
+  images          ProductImage[]
+  collections     ProductCollection[]
+  clicks          ClickEvent[]
+
+  @@index([status, createdAt])
+  @@index([status, priceCents])
+  @@index([categoryId])
+  @@check(expression: sql`slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`, name: "product_slug_format")
+  @@check(expression: sql`"priceCents" > 0`, name: "product_price_positive")
+  @@check(expression: sql`("promoPriceCents" IS NULL AND "promoStartsAt" IS NULL AND "promoEndsAt" IS NULL) OR ("promoPriceCents" IS NOT NULL AND "promoStartsAt" IS NOT NULL AND "promoEndsAt" IS NOT NULL AND "promoPriceCents" > 0 AND "promoPriceCents" < "priceCents" AND "promoEndsAt" > "promoStartsAt")`, name: "product_promo_valid")
+  @@rls
+}
+
+model ProductVariant {
+  id          String       @id @onCreate(uuid())
+  productId   String
+  product     Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size        String
+  color       String
+  colorHex    String?
+  stock       Int          @default(0)
+  stockAlerts StockAlert[]
+  clicks      ClickEvent[]
+
+  @@unique([productId, size, color])
+  @@check(expression: sql`stock >= 0`, name: "variant_stock_not_negative")
+  @@rls
+}
+
+model ProductImage {
+  id         String    @id @onCreate(uuid())
+  productId  String
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  storageKey String
+  alt        String
+  kind       ImageKind @default(Gallery)
+  isPrimary  Boolean   @default(false)
+  sortOrder  Int       @default(0)
+
+  @@index([productId, sortOrder])
+  @@index([productId], unique: true, where: sql`"isPrimary"`, name: "product_image_one_primary")
+  @@rls
+}
+
+model ProductCollection {
+  productId    String
+  collectionId String
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@id([productId, collectionId])
+  @@index([collectionId])
+  @@rls
+}
+
+model Banner {
+  id        String    @id @onCreate(uuid())
+  title     String
+  imageKey  String
+  linkUrl   String?
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+
+  @@check(expression: sql`"linkUrl" IS NULL OR "linkUrl" ~ '^(/([^/]|$)|https://)'`, name: "banner_link_safe")
+  @@rls
+}
+
+model Announcement {
+  id        String    @id @onCreate(uuid())
+  message   String
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  @@rls
+}
+
+model StoreSettings {
+  id                Int     @id @default(1)
+  storeName         String
+  whatsappNumber    String
+  openingHours      String
+  address           String?
+  instagramHandle   String?
+  exchangePolicy    String?
+  newProductDays    Int     @default(15)
+  lowStockThreshold Int     @default(3)
+
+  @@check(expression: sql`id = 1`, name: "settings_single_row")
+  @@check(expression: sql`"whatsappNumber" ~ '^[0-9]{10,15}$'`, name: "settings_whatsapp_format")
+  @@check(expression: sql`"newProductDays" >= 0 AND "lowStockThreshold" >= 0`, name: "settings_limits_not_negative")
+  @@rls
+}
+
+model ClickEvent {
+  id        String          @id @onCreate(uuid())
+  productId String?
+  product   Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  source    ClickSource
+  createdAt DateTime        @default(now())
+
+  @@index([createdAt])
+  @@index([productId, createdAt])
+  @@rls
+}
+
+model StockAlert {
+  id               String         @id @onCreate(uuid())
+  variantId        String
+  variant          ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  phone            String
+  removalTokenHash String         @unique
+  consentAt        DateTime
+  notifiedAt       DateTime?
+  createdAt        DateTime       @default(now())
+
+  @@unique([variantId, phone])
+  @@check(expression: sql`phone ~ '^[0-9]{10,15}$'`, name: "stock_alert_phone_format")
+  @@rls
+}
+
+model AdminUser {
+  id           String         @id @onCreate(uuid())
+  email        String         @unique
+  passwordHash String
+  createdAt    DateTime       @default(now())
+  sessions     AdminSession[]
+
+  @@check(expression: sql`email = lower(email)`, name: "admin_email_lowercase")
+  @@rls
+}
+
+model AdminSession {
+  id        String    @id @onCreate(uuid())
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@rls
+}
