@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import 'reflect-metadata';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';

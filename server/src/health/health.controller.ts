@@ -5,7 +5,7 @@ import {
   Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import type { HealthStatus } from '@vitrine/shared';
+import type { HealthStatus } from './health.type.js';
 import type { Database } from '../database/client.js';
 import { DATABASE } from '../database/database.module.js';
 
@@ -16,7 +16,7 @@ export class HealthController {
   constructor(@Inject(DATABASE) private readonly db: Database) {}
 
   @Get()
-  async check(): Promise<HealthStatus> {
+  async check(): Promise<{ status: HealthStatus }> {
     try {
       await this.db.orm.public.StoreSettings.select('id').first();
     } catch {
