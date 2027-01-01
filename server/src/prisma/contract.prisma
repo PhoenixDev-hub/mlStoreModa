@@ -52,6 +52,7 @@ model Collection {
   name          String
   slug          String              @unique
   description   String?
+  backgroundKey String?
   sortOrder     Int                 @default(0)
   isActive      Boolean             @default(true)
   products      ProductCollection[]
@@ -65,6 +66,7 @@ model Product {
   name            String
   slug            String              @unique
   description     String
+  backgroundKey   String?
   status          ProductStatus       @default(Draft)
   priceCents      Int
   promoPriceCents Int?

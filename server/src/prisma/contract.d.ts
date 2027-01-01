@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'52dbe7475078278bbd74f510f8934be09fab6036e384cb13647bf49fadd47979'>;
+  StorageHashBase<'f192a35dfd6903d6b8e085b63cf6d9b8885a2f9121f94f7aece176632cf184b3'>;
 export type ExecutionHash =
   ExecutionHashBase<'83524153eea2b3cf935c1a72f4d124da6f45a94d53baa1f9d3abb40e9ff6e2b6'>;
 export type ProfileHash =
@@ -428,6 +428,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'product' | 'variant';
   };
   export type public_Collection = {
+    backgroundKey: FieldOutputTypes['public']['Collection']['backgroundKey'];
     description: FieldOutputTypes['public']['Collection']['description'];
     id: FieldOutputTypes['public']['Collection']['id'];
     isActive: FieldOutputTypes['public']['Collection']['isActive'];
@@ -438,6 +439,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'products';
   };
   export type public_Product = {
+    backgroundKey: FieldOutputTypes['public']['Product']['backgroundKey'];
     categoryId: FieldOutputTypes['public']['Product']['categoryId'];
     createdAt: FieldOutputTypes['public']['Product']['createdAt'];
     description: FieldOutputTypes['public']['Product']['description'];
@@ -944,6 +946,12 @@ type ContractBase = Omit<
             };
             readonly Collection: {
               columns: {
+                readonly backgroundKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly description: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -996,6 +1004,12 @@ type ContractBase = Omit<
             };
             readonly Product: {
               columns: {
+                readonly backgroundKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly categoryId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1961,6 +1975,10 @@ type ContractBase = Omit<
           };
           readonly Collection: {
             readonly fields: {
+              readonly backgroundKey: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly description: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2003,6 +2021,7 @@ type ContractBase = Omit<
               readonly table: 'Collection';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly backgroundKey: { readonly column: 'backgroundKey' };
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
@@ -2014,6 +2033,10 @@ type ContractBase = Omit<
           };
           readonly Product: {
             readonly fields: {
+              readonly backgroundKey: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly categoryId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2149,6 +2172,7 @@ type ContractBase = Omit<
               readonly table: 'Product';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly backgroundKey: { readonly column: 'backgroundKey' };
                 readonly categoryId: { readonly column: 'categoryId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };

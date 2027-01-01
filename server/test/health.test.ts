@@ -32,3 +32,21 @@ describe('API without a database', () => {
     expect(response.json()).not.toHaveProperty('stack');
   });
 });
+
+describe('API docs', () => {
+  async function docsStatus(nodeEnv: string): Promise<number> {
+    process.env['DATABASE_URL'] = 'postgresql://user:pass@127.0.0.1:1/db';
+    process.env['NODE_ENV'] = nodeEnv;
+    const app = await createApp();
+    await app.init();
+    await app.getHttpAdapter().getInstance().ready();
+    const response = await app.inject({ method: 'GET', url: '/api/docs-json' });
+    await app.close();
+    return response.statusCode;
+  }
+
+  it('is served in development and hidden in production', async () => {
+    expect(await docsStatus('development')).toBe(200);
+    expect(await docsStatus('production')).toBe(404);
+  });
+});

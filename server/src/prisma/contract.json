@@ -663,6 +663,13 @@
           },
           "Collection": {
             "fields": {
+              "backgroundKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": true,
                 "type": {
@@ -725,6 +732,9 @@
             },
             "storage": {
               "fields": {
+                "backgroundKey": {
+                  "column": "backgroundKey"
+                },
                 "description": {
                   "column": "description"
                 },
@@ -750,6 +760,13 @@
           },
           "Product": {
             "fields": {
+              "backgroundKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "categoryId": {
                 "nullable": false,
                 "type": {
@@ -947,6 +964,9 @@
             },
             "storage": {
               "fields": {
+                "backgroundKey": {
+                  "column": "backgroundKey"
+                },
                 "categoryId": {
                   "column": "categoryId"
                 },
@@ -2132,6 +2152,11 @@
                 }
               ],
               "columns": {
+                "backgroundKey": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "description": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -2210,6 +2235,11 @@
                 }
               ],
               "columns": {
+                "backgroundKey": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "categoryId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -2932,7 +2962,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "52dbe7475078278bbd74f510f8934be09fab6036e384cb13647bf49fadd47979"
+    "storageHash": "f192a35dfd6903d6b8e085b63cf6d9b8885a2f9121f94f7aece176632cf184b3"
   },
   "execution": {
     "executionHash": "83524153eea2b3cf935c1a72f4d124da6f45a94d53baa1f9d3abb40e9ff6e2b6",
